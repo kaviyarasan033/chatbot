@@ -1,0 +1,55 @@
+{
+  "intents": [
+    {
+      "tag": "greeting",
+      "patterns": ["Hi", "Hello", "Hey"],
+      "responses": ["Hello!", "Hi there!", "Hey! How can I help you?"]
+    },
+    {
+      "tag": "goodbye",
+      "patterns": ["Bye", "Goodbye", "See you later"],
+      "responses": ["Goodbye!", "See you soon!", "Take care!"]
+    },
+    {
+      "tag": "thanks",
+      "patterns": ["Thanks", "Thank you"],
+      "responses": ["You're welcome!", "No problem!", "Anytime!"]
+    },
+    {
+      "tag": "javascript",
+      "patterns": ["What is JS", "What is JavaScript"],
+      "responses": ["JavaScript (JS) is a high-level, interpreted programming language used to make web pages interactive. It runs in browsers and also on servers using Node.js."]
+    },
+    {
+      "tag": "nodejs",
+      "patterns": ["What is Node.js", "Explain Node.js"],
+      "responses": ["Node.js is a cross-platform, open-source JavaScript runtime environment that executes JavaScript code outside a web browser, using the V8 engine."]
+    },
+    {
+      "tag": "mern",
+      "patterns": ["What is MERN stack", "Explain MERN stack"],
+      "responses": ["MERN stack is a full-stack development framework that uses MongoDB (database), Express.js (backend), React.js (frontend), and Node.js (runtime)."]
+    },
+    {
+      "tag": "mern_structure",
+      "patterns": ["Show MERN file structure", "MERN project structure"],
+      "responses": [
+        "Project structure:\nmern-chatbot/\n├── backend/\n│   ├── package.json\n│   ├── server.js\n│   ├── data/intents.json\n├── frontend/\n│   ├── package.json\n│   ├── pages/index.js\n│   ├── pages/api/chat.js\n│   └── components/ChatBox.js"
+      ]
+    },
+    {
+      "tag": "backend_setup",
+      "patterns": ["Backend code", "Node.js server code"],
+      "responses": [
+        "// backend/server.js\nconst express = require('express');\nconst cors = require('cors');\nconst bodyParser = require('body-parser');\nconst fs = require('fs');\nconst path = require('path');\n\nconst app = express();\nconst PORT = 5000;\n\napp.use(cors());\napp.use(bodyParser.json());\n\nconst intentsPath = path.join(__dirname, 'data', 'intents.json');\nconst rawData = fs.readFileSync(intentsPath);\nconst intents = JSON.parse(rawData).intents;\n\napp.post('/api/chat', (req, res) => {\n  const message = req.body.message.toLowerCase();\n  for (let intent of intents) {\n    for (let pattern of intent.patterns) {\n      if (message.includes(pattern.toLowerCase())) {\n        const response = intent.responses[Math.floor(Math.random() * intent.responses.length)];\n        return res.json({ reply: response });\n      }\n    }\n  }\n  res.json({ reply: 'I am not sure how to answer that.' });\n});\n\napp.listen(PORT, () => console.log(`Server running on port ${PORT}`));"
+      ]
+    },
+    {
+      "tag": "frontend_nextjs",
+      "patterns": ["Frontend code", "Next.js code"],
+      "responses": [
+        "// pages/api/chat.js\nexport default async function handler(req, res) {\n  if (req.method === 'POST') {\n    const { message } = req.body;\n    const response = await fetch('http://localhost:5000/api/chat', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({ message })\n    });\n    const data = await response.json();\n    res.status(200).json({ reply: data.reply });\n  } else {\n    res.status(405).json({ message: 'Method not allowed' });\n  }\n}\n\n// components/ChatBox.js\nimport { useState } from 'react';\n\nexport default function ChatBox() {\n  const [input, setInput] = useState('');\n  const [messages, setMessages] = useState([]);\n\n  const sendMessage = async () => {\n    if (!input) return;\n    const res = await fetch('/api/chat', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({ message: input })\n    });\n    const data = await res.json();\n    setMessages([...messages, { user: input, bot: data.reply }]);\n    setInput('');\n  };\n\n  return (\n    <div>\n      <div>\n        {messages.map((m, i) => (\n          <div key={i}><b>You:</b> {m.user}<br/><b>Bot:</b> {m.bot}</div>\n        ))}\n      </div>\n      <input value={input} onChange={e => setInput(e.target.value)} />\n      <button onClick={sendMessage}>Send</button>\n    </div>\n  );\n}"
+      ]
+    }
+  ]
+}
